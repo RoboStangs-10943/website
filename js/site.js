@@ -9,7 +9,6 @@ const TEAM = {
   instagram: '',   // full links, such as 'https://www.instagram.com/...'
   facebook: '',
   youtube: '',
-  sponsorForm: '', // link to the sponsorship form, for the Sponsors page
   photosBy: 'Jonathan James',   // photo credit at the bottom of every page
 };
 
@@ -110,13 +109,6 @@ customElements.define('team-contact', class extends HTMLElement {
       : TEAM.email
       ? `<a class="btn" href="mailto:${TEAM.email}">Email the team</a><p class="address">${TEAM.email}</p>`
       : '<p>Write to us: WJH RoboStangs, West Jones High School, 254 Springhill Road, Laurel, MS 39443.</p>';
-  }
-});
-
-// <sponsor-form>words</sponsor-form>: the words become a link once TEAM.sponsorForm is filled in.
-customElements.define('sponsor-form', class extends HTMLElement {
-  connectedCallback() {
-    if (TEAM.sponsorForm) this.innerHTML = `<a href="${TEAM.sponsorForm}">sponsorship form</a>`;
   }
 });
 

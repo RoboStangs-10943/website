@@ -31,7 +31,7 @@ img { max-width: 100%; }
 site-header, site-footer, photo-spot, team-contact { display: block; }
 team-contact mark { display: inline-block; background: #ffeb3b; color: #111; padding: 2px 8px; font-weight: 700; overflow-wrap: anywhere; }
 team-contact .address { margin-top: 12px; overflow-wrap: anywhere; user-select: all; }
-sponsor-form a { color: var(--gold); }
+.steps a { color: var(--gold); }
 .skip { position: absolute; left: 8px; top: -80px; z-index: 9; padding: 12px 18px; background: var(--gold); color: var(--night); font-weight: 700; }
 .skip:focus { top: 8px; }
 
@@ -178,6 +178,10 @@ figcaption { margin-top: 8px; font: 500 15px var(--mono); color: var(--pale); }
 .levels li { display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid #dcc65f66; border-top: 4px solid var(--gold); background: #0c2416cc; }
 .levels h3 { color: var(--pale); }
 .levels .amount { font: 800 28px/1.1 var(--head); color: var(--gold); }
+.levels dl { margin: 0; display: grid; }
+.levels dl div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; padding: 7px 0; border-top: 1px solid #dcc65f40; }
+.levels dt { color: var(--pale); }
+.levels dd { margin: 0; font-weight: 700; }
 .levels .other { grid-column: 1 / -1; border: 2px dashed var(--gold); }
 .whole { white-space: nowrap; }
 .next { margin-top: 26px; }
