@@ -124,3 +124,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   document.querySelectorAll('[data-until]').forEach(part => { part.hidden = today > part.dataset.until; });
 });
+
+/* ========== 3D MODEL (Robots page) ========== */
+// <div class="model" data-model="files/drivebase.glb"><img ...></div>
+// Visitors see the picture first. The 3D files download by themselves when someone scrolls near, so the top of the page
+// still opens fast. If 3D doesn't work, the picture just stays.
+document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.model').forEach(box => {
+  const picture = box.querySelector('img');
+
+  const load = async () => {
+    let viewer;
+    const giveUp = () => { if (viewer && picture.isConnected) viewer.remove(); };   // keep the picture
+    try {
+      if (!document.createElement('canvas').getContext('webgl2')) return;   // this device can't show 3D
+      if (!customElements.get('model-viewer')) {
+        await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: 'js/3d/model-viewer.js', onload: ok, onerror: fail })));
+      }
+      ModelViewerElement.ModelViewerElement.meshoptDecoderLocation = 'js/3d/meshopt_decoder.js';   // our own copy
+      viewer = document.createElement('model-viewer');
+      const settings = {
+        src: box.dataset.model, alt: picture.alt, loading: 'eager', 'camera-controls': '', 'touch-action': 'pan-y', 'disable-pan': '', 'disable-zoom': '',
+        'camera-orbit': '35deg 60deg 92%', 'camera-target': 'auto -0.04m auto', 'min-camera-orbit': 'auto auto 0.4m', 'max-camera-orbit': 'auto 180deg 130%',
+        exposure: '0.65', 'shadow-intensity': '1', 'environment-image': 'neutral', 'interaction-prompt': 'none'
+      };
+      for (const name in settings) viewer.setAttribute(name, settings[name]);
+      // The viewer has an invisible dot in its middle, and dragging from it does nothing. An empty one takes its place.
+      viewer.innerHTML = '<span slot="pan-target"></span>';
+      // Zoom only works while someone is using the model. Otherwise the mouse wheel would zoom it instead of scrolling past.
+      viewer.addEventListener('pointerdown', () => viewer.removeAttribute('disable-zoom'));
+      viewer.addEventListener('pointerleave', () => viewer.setAttribute('disable-zoom', ''));
+      viewer.addEventListener('error', giveUp);
+      viewer.addEventListener('load', () => {
+        picture.remove();
+        const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: 'Drag to turn it' });
+        box.append(tip);
+        viewer.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') tip.remove(); });
+      }, { once: true });
+      box.insertBefore(viewer, picture);   // behind the picture until it's ready
+    } catch { giveUp(); }
+  };
+
+  // Start when the box is within 600 pixels of the screen.
+  const near = new IntersectionObserver(seen => {
+    if (seen.some(s => s.isIntersecting)) { near.disconnect(); load(); }
+  }, { rootMargin: '600px 0px' });
+  near.observe(box);
+}));
