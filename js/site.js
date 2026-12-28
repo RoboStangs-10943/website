@@ -127,57 +127,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ========== 3D MODEL (Robots page) ========== */
 // <div class="model" data-model="files/drivebase.glb"><img ...></div>
-// Visitors see the picture first. The 3D files only download when someone presses the button, so the page stays fast.
-// If 3D doesn't work, the picture stays.
+// Visitors see the picture first. The 3D files download by themselves when someone scrolls near, so the top of the page
+// still opens fast. If 3D doesn't work, the picture just stays.
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.model').forEach(box => {
-  const picture = box.querySelector('img'), button = document.createElement('button'), tip = document.createElement('p');
-  button.type = 'button';
-  button.className = 'btn';
-  button.textContent = 'See it in 3D';
-  tip.className = 'tip';
-  tip.setAttribute('role', 'status');
-  box.append(button);
+  const picture = box.querySelector('img');
 
-  let viewer, done = false;
-  const giveUp = () => {
-    if (done) return;
-    done = true;
-    if (viewer) viewer.remove();
-    button.remove();
-    tip.textContent = "The 3D view didn't load, so here's a picture.";
-    box.append(tip);
-  };
-  button.onclick = async () => {
-    button.disabled = true;
-    button.textContent = 'Loading...';
+  const load = async () => {
+    let viewer;
+    const giveUp = () => { if (viewer && picture.isConnected) viewer.remove(); };   // keep the picture
     try {
-      const test = document.createElement('canvas');
-      if (!test.getContext('webgl2')) return giveUp();   // this device can't show 3D
+      if (!document.createElement('canvas').getContext('webgl2')) return;   // this device can't show 3D
       if (!customElements.get('model-viewer')) {
         await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: 'js/3d/model-viewer.js', onload: ok, onerror: fail })));
       }
       ModelViewerElement.ModelViewerElement.meshoptDecoderLocation = 'js/3d/meshopt_decoder.js';   // our own copy
       viewer = document.createElement('model-viewer');
       const settings = {
-        src: box.dataset.model, alt: picture.alt, loading: 'eager', 'camera-controls': '', 'touch-action': 'pan-y', 'disable-pan': '',
+        src: box.dataset.model, alt: picture.alt, loading: 'eager', 'camera-controls': '', 'touch-action': 'pan-y', 'disable-pan': '', 'disable-zoom': '',
         'camera-orbit': '35deg 60deg 92%', 'camera-target': 'auto -0.04m auto', 'min-camera-orbit': 'auto auto 0.4m', 'max-camera-orbit': 'auto 180deg 130%',
         exposure: '0.65', 'shadow-intensity': '1', 'environment-image': 'neutral', 'interaction-prompt': 'none'
       };
       for (const name in settings) viewer.setAttribute(name, settings[name]);
       // The viewer has an invisible dot in its middle, and dragging from it does nothing. An empty one takes its place.
       viewer.innerHTML = '<span slot="pan-target"></span>';
+      // Zoom only works while someone is using the model. Otherwise the mouse wheel would zoom it instead of scrolling past.
+      viewer.addEventListener('pointerdown', () => viewer.removeAttribute('disable-zoom'));
+      viewer.addEventListener('pointerleave', () => viewer.setAttribute('disable-zoom', ''));
       viewer.addEventListener('error', giveUp);
       viewer.addEventListener('load', () => {
-        if (done) return;
-        done = true;
         picture.remove();
-        button.remove();
-        tip.textContent = 'Drag to turn it. Pinch or scroll to zoom.';
+        const tip = Object.assign(document.createElement('p'), { className: 'tip', textContent: 'Drag to turn it' });
         box.append(tip);
-        viewer.focus({ preventScroll: true });
         viewer.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') tip.remove(); });
-      });
+      }, { once: true });
       box.insertBefore(viewer, picture);   // behind the picture until it's ready
     } catch { giveUp(); }
   };
+
+  // Start when the box is within 600 pixels of the screen.
+  const near = new IntersectionObserver(seen => {
+    if (seen.some(s => s.isIntersecting)) { near.disconnect(); load(); }
+  }, { rootMargin: '600px 0px' });
+  near.observe(box);
 }));
