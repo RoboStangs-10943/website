@@ -5,7 +5,7 @@
 
 // Leave a line as '' and it stays off the website until you fill it in.
 const TEAM = {
-  email: 'WJHRoboStangs10943@gmail.com',   // the PUBLIC team email
+  email: 'westjonesrobotics@gmail.com',   // the PUBLIC team email
   instagram: '',   // full links, such as 'https://www.instagram.com/...'
   facebook: '',
   youtube: '',
