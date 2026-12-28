@@ -1,0 +1,134 @@
+/* WJH RoboStangs website. Every page uses this one file.
+   It draws the top bar, the footer and the photo spots. */
+
+/* ========== 1. THINGS YOU CAN CHANGE ========== */
+
+// Leave a line as '' and it stays off the website until you fill it in.
+const TEAM = {
+  email: 'your-email@gmail.com',   // TO FILL IN: the PUBLIC team email. It shows in yellow until you put the real one here.
+  instagram: '',   // full links, such as 'https://www.instagram.com/...'
+  facebook: '',
+  youtube: '',
+  sponsorForm: '', // link to the sponsorship form, for the Sponsors page
+  photosBy: 'Jonathan James',   // photo credit at the bottom of every page
+};
+
+// The menu. The first part is the file name, the second is what people see.
+const PAGES = [
+  ['index.html', 'Home'],
+  ['team.html', 'The Team'],
+  ['join.html', 'Join'],
+  ['robots.html', 'Robots'],
+  ['outreach.html', 'Outreach'],
+  ['sponsors.html', 'Sponsors'],
+];
+
+/* ========== 2. HOW IT WORKS ========== */
+
+// True when you open the files on your own computer. Only then do empty photo spots show a box asking for the picture.
+const ON_OUR_COMPUTER = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+
+// Shows images/NAME.jpg straight away. If it won't load, tries it once more, then the other endings.
+// Calls missing() only when there is no picture with that name at all.
+const ENDINGS = ['jpg', 'jpg?again', 'png', 'jpeg', 'webp', 'JPG', 'PNG'];
+function loadPicture(img, name, missing) {
+  let n = 0;
+  img.onerror = () => {
+    if (++n < ENDINGS.length) img.src = `images/${name}.${ENDINGS[n]}`;
+    else { img.onerror = null; missing(); }
+  };
+  img.src = `images/${name}.${ENDINGS[0]}`;
+}
+
+// The logo, in the top bar and the footer. "Team 10943" in it is white, so keep it on a dark background.
+const mark = () => `<a class="mark" href="index.html" aria-label="WJH RoboStangs, Team 10943, home">
+  <img src="images/logo.webp" width="384" height="340" alt=""></a>`;
+
+const thisPage = (location.pathname.split('/').pop() || 'index').replace('.html', '');
+const links = () => PAGES.map(([file, name]) =>
+  `<a href="${file}"${file === thisPage + '.html' ? ' aria-current="page"' : ''}>${name}</a>`).join('');
+
+// <site-header></site-header>
+customElements.define('site-header', class extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `<a class="skip" href="${location.pathname}${location.search}#main">Skip the menu</a><header class="topbar">${mark()}
+      <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <nav id="menu" aria-label="Pages">${links()}</nav></header>`;
+
+    const menu = this.querySelector('.menu'), nav = this.querySelector('nav');
+    menu.onclick = () => menu.setAttribute('aria-expanded', nav.classList.toggle('open'));
+  }
+});
+
+// <site-footer></site-footer>
+customElements.define('site-footer', class extends HTMLElement {
+  connectedCallback() {
+    const social = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube']]
+      .filter(([key]) => TEAM[key]).map(([key, name]) => `<a href="${TEAM[key]}">${name}</a>`).join('');
+    this.innerHTML = `<footer class="band"><div class="in">
+      <div class="col"><div>${mark()}</div><p>West Jones High School<br>254 Springhill Road<br>Laurel, MS 39443</p></div>
+      <div><h2>Pages</h2><nav aria-label="Pages, footer">${links()}</nav></div>
+      <div class="col"><h2>Get involved</h2><p>Students, mentors and sponsors are all welcome.</p>
+        <div>${thisPage === 'join' ? '<a class="btn" href="sponsors.html">Sponsor the team</a>' : '<a class="btn" href="join.html">Join the team</a>'}</div>
+        ${social ? `<div class="social">${social}</div>` : ''}</div>
+      <p class="legal"><em>FIRST</em>®, <em>FIRST</em>® Robotics Competition and BIOCORE™ are trademarks of For Inspiration and Recognition of Science and Technology (<em>FIRST</em>). This website is run by our team, not by <em>FIRST</em>.${TEAM.photosBy ? `<br>Photos by ${TEAM.photosBy}.` : ''}</p>
+    </div></footer>`;
+  }
+});
+
+// <photo-spot name="magnolia-1" alt="What the picture shows"></photo-spot>
+// Shows images/magnolia-1.jpg when that file exists. While a spot is empty, we see
+// a box asking for the picture, and visitors to the real website see nothing.
+customElements.define('photo-spot', class extends HTMLElement {
+  connectedCallback() {
+    const img = new Image();
+    img.loading = 'lazy';   // pictures further down the page wait until you scroll near them
+    img.alt = this.getAttribute('alt') || '';
+    loadPicture(img, this.getAttribute('name'), () => this.askForPicture());
+    this.replaceChildren(img);
+  }
+  askForPicture() {
+    this.classList.add('empty');
+    this.hidden = !ON_OUR_COMPUTER;
+    const img = new Image(), ask = document.createElement('p');
+    img.src = 'images/standin-badge.svg';
+    img.alt = '';
+    ask.className = 'ask';
+    ask.innerHTML = '<b></b><span></span>';
+    ask.firstChild.textContent = `images/${this.getAttribute('name')}.jpg`;
+    ask.lastChild.textContent = this.getAttribute('alt') || '';
+    this.replaceChildren(img, ask);
+  }
+});
+
+// <team-contact></team-contact>: an email button with the address under it.
+// While TEAM.email is still 'your-email@gmail.com' it shows in yellow and can't be clicked. If it's '', our school address shows instead.
+customElements.define('team-contact', class extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = TEAM.email === 'your-email@gmail.com'
+      ? `<p>Email the team: <mark>${TEAM.email}</mark></p>`
+      : TEAM.email
+      ? `<a class="btn" href="mailto:${TEAM.email}">Email the team</a><p class="address">${TEAM.email}</p>`
+      : '<p>Write to us: WJH RoboStangs, West Jones High School, 254 Springhill Road, Laurel, MS 39443.</p>';
+  }
+});
+
+// <sponsor-form>words</sponsor-form>: the words become a link once TEAM.sponsorForm is filled in.
+customElements.define('sponsor-form', class extends HTMLElement {
+  connectedCallback() {
+    if (TEAM.sponsorForm) this.innerHTML = `<a href="${TEAM.sponsorForm}">sponsorship form</a>`;
+  }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  // The big picture at the top of the home page: images/hero.jpg. Without it, a drawing shows instead.
+  const hero = document.querySelector('.hero'), photo = hero && hero.querySelector('.photo');
+  if (photo) {
+    const recover = () => loadPicture(photo, 'hero', () => { photo.remove(); hero.classList.remove('has-photo'); });
+    if (photo.complete && !photo.naturalWidth) recover();
+    else photo.onerror = recover;
+  }
+  // Anything with data-until="2027-03-20" disappears the day after that date.
+  const now = new Date(), today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.querySelectorAll('[data-until]').forEach(part => { part.hidden = today > part.dataset.until; });
+});
