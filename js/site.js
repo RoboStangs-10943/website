@@ -5,7 +5,7 @@
 
 // Leave a line as '' and it stays off the website until you fill it in.
 const TEAM = {
-  email: 'your-email@gmail.com',   // TO FILL IN: the PUBLIC team email. It shows in yellow until you put the real one here.
+  email: 'westjonesrobotics@gmail.com',   // the PUBLIC team email
   instagram: '',   // full links, such as 'https://www.instagram.com/...'
   facebook: '',
   youtube: '',
