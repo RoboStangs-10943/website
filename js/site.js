@@ -127,8 +127,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ========== 3D MODEL (Robots page) ========== */
 // <div class="model" data-model="files/drivebase.glb"><img ...></div>
-// Visitors see the picture first. The 3D files download by themselves when someone scrolls near, so the top of the page
-// still opens fast. If 3D doesn't work, the picture just stays.
+// Visitors see the picture first. The 3D files download by themselves once the box is near the screen. At the top of a page,
+// that's right away. If 3D doesn't work, the picture just stays.
 document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('.model').forEach(box => {
   const picture = box.querySelector('img');
 
