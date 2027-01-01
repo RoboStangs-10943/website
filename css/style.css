@@ -80,7 +80,10 @@ footer .mark img { height: 170px; }
 .topbar nav a { display: flex; align-items: center; min-height: 44px; color: var(--gold); text-decoration: none; font: 500 15px var(--mono); }
 .topbar nav a:hover { color: var(--pale); }
 nav a[aria-current] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.menu { display: none; }
+
+/* Switching pages: the new page fades in while the top bar stays put. Browsers that can't do this just open the page. */
+@view-transition { navigation: auto; }
+site-header { view-transition-name: top-bar; }
 
 /* ---------- Home page top ---------- */
 .hero { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; min-height: min(84vh, 800px); padding: 48px var(--side) 56px; }
@@ -208,13 +211,19 @@ footer .legal { grid-column: 1 / -1; max-width: none; font-size: 15px; }
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 900px) {
-  .topbar { flex-wrap: wrap; justify-content: space-between; }
+  /* The six page tabs sit in one row under the logo. The logo scrolls away and the tabs stay at the top of the screen. */
+  html { scroll-padding-top: 64px; }
+  site-header { position: sticky; top: -102px; z-index: 5; }   /* 102px is everything above the tabs */
+  .skip { position: fixed; }
+  .topbar { flex-wrap: wrap; justify-content: center; padding: 10px 0 0; }
   .topbar .mark img { height: 84px; }
   .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .menu { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid var(--gold); background: none; color: var(--gold); font: 700 16px var(--mono); cursor: pointer; }
-  .topbar nav { flex: 1 0 100%; display: none; border: 0; gap: 0; }
-  .topbar nav.open { display: grid; justify-content: stretch; }
-  .topbar nav a { min-height: 48px; border-top: 1px solid #dcc65f55; font-size: 17px; }
+  .topbar nav { flex: 1 0 100%; flex-wrap: wrap; gap: 0; border: 0; border-top: 1px solid var(--gold); }
+  .topbar nav a { flex: 1 0 auto; justify-content: center; min-height: 48px; padding: 0 3px; font: 600 clamp(13px, 4.2vw, 19px) Barlow, "Arial Narrow", "Avenir Next Condensed", sans-serif-condensed, sans-serif; }   /* the narrow spares keep one row until Barlow loads */
+  .topbar nav a + a { border-left: 1px solid #dcc65f55; }
+  .topbar nav a:focus-visible { outline-offset: -3px; }
+  .topbar nav a[aria-current] { background: var(--gold); color: var(--night); text-decoration: none; }
+  .topbar nav a[aria-current]:focus-visible { outline-color: var(--night); }
   .two { grid-template-columns: minmax(0, 1fr); }
   .three { gap: 24px 18px; }
   .stats .in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -250,4 +259,4 @@ footer .legal { grid-column: 1 / -1; max-width: none; font-size: 15px; }
   .go { width: 100%; }
   .pips { gap: 4px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } @view-transition { navigation: none; } }
