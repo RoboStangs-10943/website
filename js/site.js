@@ -12,7 +12,7 @@ const TEAM = {
   photosBy: 'Jonathan James',   // photo credit at the bottom of every page
 };
 
-// The menu. The first part is the file name, the second is what people see.
+// The page tabs at the top. The first part is the file name, the second is what people see.
 const PAGES = [
   ['index.html', 'Home'],
   ['team.html', 'The Team'],
@@ -50,12 +50,8 @@ const links = () => PAGES.map(([file, name]) =>
 // <site-header></site-header>
 customElements.define('site-header', class extends HTMLElement {
   connectedCallback() {
-    this.innerHTML = `<a class="skip" href="${location.pathname}${location.search}#main">Skip the menu</a><header class="topbar">${mark()}
-      <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
-      <nav id="menu" aria-label="Pages">${links()}</nav></header>`;
-
-    const menu = this.querySelector('.menu'), nav = this.querySelector('nav');
-    menu.onclick = () => menu.setAttribute('aria-expanded', nav.classList.toggle('open'));
+    this.innerHTML = `<a class="skip" href="${location.pathname}${location.search}#main">Skip the page tabs</a><header class="topbar">${mark()}
+      <nav aria-label="Pages">${links()}</nav></header>`;
   }
 });
 
